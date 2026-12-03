@@ -1,0 +1,21 @@
+flowchart TD
+    A([Lancement]) --> B{SFML 3 disponible ?}
+    B -- Oui --> C[Menu graphique]
+    B -- Non --> D[Menu console]
+    C --> E[Choisir une action]
+    D --> E
+    E --> F{Action}
+    F -->|Charger| G[Lire fichier de grille]
+    F -->|Nouvelle grille| H[Créer grille vide]
+    F -->|Motif| I[Placer un motif]
+    F -->|Simulation| J[Calculer génération suivante]
+    F -->|Tests| K[Exécuter tests]
+    G --> J
+    H --> I
+    I --> J
+    J --> L{Grille stable ou arrêt ?}
+    L -- Non --> J
+    L -- Oui --> M[Afficher et sauvegarder]
+    K --> E
+    M --> E
+    E -->|Quitter| N([Fin])

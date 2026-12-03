@@ -1,0 +1,5 @@
+build/
+*_out/
+*.o
+.vscode/
+.idea/

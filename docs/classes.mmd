@@ -1,0 +1,55 @@
+classDiagram
+    class Cellule {
+        -EtatCellule* etat_
+        +etat() EtatCellule&
+        +definirEtat(EtatCellule&)
+        +estVivante() bool
+    }
+    class EtatCellule {
+        <<abstract>>
+        +estVivante() bool
+        +symbole() char
+        +evoluer(Regle&, int) EtatCellule&
+    }
+    class EtatMort
+    class EtatVivant
+    class EtatObstacle
+    EtatCellule <|-- EtatMort
+    EtatCellule <|-- EtatVivant
+    EtatCellule <|-- EtatObstacle
+    Cellule --> EtatCellule
+
+    class Regle {
+        <<abstract>>
+        +naissance(int) bool
+        +survie(int) bool
+    }
+    class RegleConway
+    class RegleHighLife
+    Regle <|-- RegleConway
+    Regle <|-- RegleHighLife
+
+    class Grille {
+        -vector~Cellule~ cellules_
+        +compterVoisinsVivants(int,int) int
+        +generationSuivante(Regle&,bool) Grille
+    }
+    class Jeu {
+        -Grille grille_
+        -vector~Grille~ historique_
+        +avancer(Regle&,bool)
+        +retourArriere() bool
+        +reinitialiser()
+    }
+    Grille *-- Cellule
+    Jeu *-- Grille
+
+    class Motif
+    class EntreesSorties
+    class VueGrille
+    class ModeGraphique
+    ModeGraphique --> Jeu
+    ModeGraphique --> VueGrille
+    VueGrille --> Grille
+    EntreesSorties --> Grille
+    Motif --> Grille

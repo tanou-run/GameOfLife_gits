@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor Utilisateur
+    participant Interface as Menu SFML / Console
+    participant Jeu
+    participant Grille
+    participant Etat as EtatCellule
+    participant Regle
+    Utilisateur->>Interface: Demarrer la simulation
+    Interface->>Jeu: avancer(regle, parallele)
+    Jeu->>Grille: generationSuivante(regle)
+    loop Pour chaque cellule
+        Grille->>Grille: compterVoisinsVivants()
+        Grille->>Etat: evoluer(regle, voisins)
+        Etat->>Regle: naissance() ou survie()
+        Regle-->>Etat: vrai ou faux
+        Etat-->>Grille: nouvel etat
+    end
+    Grille-->>Jeu: nouvelle grille
+    Jeu-->>Interface: grille et generation
+    Interface-->>Utilisateur: afficher la grille
