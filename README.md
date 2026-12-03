@@ -1,6 +1,6 @@
 # Jeu de la Vie — C++17 et SFML 3
 
-Projet reconstruit à partir de l'énoncé. Le moteur du jeu est indépendant de l'interface graphique. Lorsque SFML 3 est installée, le lancement sans argument ouvre directement le menu graphique.
+Le moteur du jeu est indépendant de l'interface graphique. Lorsque SFML 3 est installée, le lancement sans argument ouvre directement le menu graphique.
 
 ## 1. Prérequis
 
