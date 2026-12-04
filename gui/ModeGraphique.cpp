@@ -132,9 +132,11 @@ void lancerModeGraphique() {
     const Regle* regle = &conway;
     VueGrille vue;
 
+    // Etat de fonctionnement de la simulation et option de calcul parallele.
     bool enCours = false;
     bool parallele = false;
     bool menuAide = false;
+    // Delai entre deux generations : 0.20 seconde correspond a environ 5 gen/s.
     float delai = 0.20f;
     sf::Clock horloge;
     std::string message = "Pret. Chargez une grille ou placez un motif.";
@@ -171,7 +173,11 @@ void lancerModeGraphique() {
                 if (touche->code == sf::Keyboard::Key::Escape) fenetre.close();
                 if (touche->code == sf::Keyboard::Key::Space) enCours = !enCours;
                 if (touche->code == sf::Keyboard::Key::Right && !enCours) { partie.avancer(*regle, parallele); message = "Generation suivante."; }
-                if (touche->code == sf::Keyboard::Key::Left) { message = partie.retourArriere() ? "Retour a la generation precedente." : "Aucun retour disponible."; }
+                if (touche->code == sf::Keyboard::Key::Left) {
+                    message = partie.retourArriere()
+                        ? "Retour a la generation precedente."
+                        : "Aucun retour disponible.";
+                }
                 if (touche->code == sf::Keyboard::Key::R) { partie.reinitialiser(); enCours = false; message = "Grille reinitialisee."; }
                 if (touche->code == sf::Keyboard::Key::Up) { delai = std::max(0.03f, delai - 0.03f); message = "Vitesse augmentee."; }
                 if (touche->code == sf::Keyboard::Key::Down) { delai = std::min(1.5f, delai + 0.03f); message = "Vitesse diminuee."; }
@@ -219,22 +225,120 @@ void lancerModeGraphique() {
                         if (!boutons[i].contient(position)) continue;
                         try {
                             switch (i) {
-                                case 0: grille = EntreesSorties::lireGrille("data/blinker.txt"); partie = Jeu(grille); enCours = false; message = "Grille blinker chargee."; break;
-                                case 1: grille = EntreesSorties::lireGrille("data/planeur.txt"); partie = Jeu(grille); enCours = false; message = "Grille planeur chargee."; break;
-                                case 2: grille = Grille(25, 35); partie = Jeu(grille); enCours = false; message = "Nouvelle grille vide de 25 x 35."; break;
-                                case 3: { std::string chemin; std::cout << "Chemin du fichier a charger : "; std::cin >> chemin; grille = EntreesSorties::lireGrille(chemin); partie = Jeu(grille); enCours = false; message = "Fichier charge : " + chemin; break; }
-                                case 4: enCours = !enCours; message = enCours ? "Simulation demarree." : "Simulation en pause."; break;
-                                case 5: partie.avancer(*regle, parallele); message = "Generation suivante."; break;
-                                case 6: message = partie.retourArriere() ? "Retour effectue." : "Aucune generation precedente."; break;
-                                case 7: partie.reinitialiser(); enCours = false; message = "Grille reinitialisee."; break;
-                                case 8: regle = (regle == &conway) ? static_cast<const Regle*>(&highlife) : static_cast<const Regle*>(&conway); message = std::string("Regle : ") + regle->nom(); break;
-                                case 9: grille = partie.grille(); grille.definirTopologie(grille.topologie() == Topologie::Classique ? Topologie::Torique : Topologie::Classique); partie = Jeu(grille); message = grille.topologie() == Topologie::Torique ? "Topologie torique." : "Topologie classique."; break;
-                                case 10: parallele = !parallele; message = parallele ? "Calcul parallele active." : "Calcul parallele desactive."; break;
-                                case 11: grille = partie.grille(); Motif::placerPlaneur(grille, grille.lignes()/2, grille.colonnes()/2); partie = Jeu(grille); message = "Planeur ajoute."; break;
-                                case 12: grille = partie.grille(); Motif::placerClignotant(grille, grille.lignes()/2, grille.colonnes()/2); partie = Jeu(grille); message = "Clignotant ajoute."; break;
-                                case 13: grille = partie.grille(); Motif::placerBloc(grille, grille.lignes()/2, grille.colonnes()/2); partie = Jeu(grille); message = "Bloc ajoute."; break;
-                                case 14: EntreesSorties::enregistrerGrille(partie.grille(), "grille_sauvegardee.txt"); message = "Grille enregistree dans grille_sauvegardee.txt."; break;
-                                case 15: message = "Resultat des tests affiche dans la console."; lancerTests(); break;
+                                case 0:
+                                    grille = EntreesSorties::lireGrille("data/blinker.txt");
+                                    partie = Jeu(grille);
+                                    enCours = false;
+                                    message = "Grille blinker chargee.";
+                                    break;
+                                case 1:
+                                    grille = EntreesSorties::lireGrille("data/planeur.txt");
+                                    partie = Jeu(grille);
+                                    enCours = false;
+                                    message = "Grille planeur chargee.";
+                                    break;
+                                case 2:
+                                    grille = Grille(25, 35);
+                                    partie = Jeu(grille);
+                                    enCours = false;
+                                    message = "Nouvelle grille vide de 25 x 35.";
+                                    break;
+                                case 3: {
+                                    std::string chemin;
+                                    std::cout << "Chemin du fichier a charger : ";
+                                    std::cin >> chemin;
+                                    grille = EntreesSorties::lireGrille(chemin);
+                                    partie = Jeu(grille);
+                                    enCours = false;
+                                    message = "Fichier charge : " + chemin;
+                                    break;
+                                }
+                                case 4:
+                                    enCours = !enCours;
+                                    message = enCours
+                                        ? "Simulation demarree."
+                                        : "Simulation en pause.";
+                                    break;
+                                case 5:
+                                    partie.avancer(*regle, parallele);
+                                    message = "Generation suivante.";
+                                    break;
+                                case 6:
+                                    message = partie.retourArriere()
+                                        ? "Retour effectue."
+                                        : "Aucune generation precedente.";
+                                    break;
+                                case 7:
+                                    partie.reinitialiser();
+                                    enCours = false;
+                                    message = "Grille reinitialisee.";
+                                    break;
+                                case 8:
+                                    regle = (regle == &conway)
+                                        ? static_cast<const Regle*>(&highlife)
+                                        : static_cast<const Regle*>(&conway);
+                                    message = std::string("Regle : ") + regle->nom();
+                                    break;
+                                case 9:
+                                    grille = partie.grille();
+                                    grille.definirTopologie(
+                                        grille.topologie() == Topologie::Classique
+                                            ? Topologie::Torique
+                                            : Topologie::Classique
+                                    );
+                                    partie = Jeu(grille);
+                                    message = grille.topologie() == Topologie::Torique
+                                        ? "Topologie torique."
+                                        : "Topologie classique.";
+                                    break;
+                                case 10:
+                                    parallele = !parallele;
+                                    message = parallele
+                                        ? "Calcul parallele active."
+                                        : "Calcul parallele desactive.";
+                                    break;
+                                case 11:
+                                    grille = partie.grille();
+                                    Motif::placerPlaneur(
+                                        grille,
+                                        grille.lignes() / 2,
+                                        grille.colonnes() / 2
+                                    );
+                                    partie = Jeu(grille);
+                                    message = "Planeur ajoute.";
+                                    break;
+                                case 12:
+                                    grille = partie.grille();
+                                    Motif::placerClignotant(
+                                        grille,
+                                        grille.lignes() / 2,
+                                        grille.colonnes() / 2
+                                    );
+                                    partie = Jeu(grille);
+                                    message = "Clignotant ajoute.";
+                                    break;
+                                case 13:
+                                    grille = partie.grille();
+                                    Motif::placerBloc(
+                                        grille,
+                                        grille.lignes() / 2,
+                                        grille.colonnes() / 2
+                                    );
+                                    partie = Jeu(grille);
+                                    message = "Bloc ajoute.";
+                                    break;
+                                case 14:
+                                    EntreesSorties::enregistrerGrille(
+                                        partie.grille(),
+                                        "grille_sauvegardee.txt"
+                                    );
+                                    message =
+                                        "Grille enregistree dans grille_sauvegardee.txt.";
+                                    break;
+                                case 15:
+                                    message = "Resultat des tests affiche dans la console.";
+                                    lancerTests();
+                                    break;
                             }
                         } catch (const std::exception& erreur) { message = std::string("Erreur : ") + erreur.what(); }
                     }
@@ -242,6 +346,7 @@ void lancerModeGraphique() {
             }
         }
 
+        // Fait avancer automatiquement la simulation lorsque le delai est ecoule.
         if (enCours && horloge.getElapsedTime().asSeconds() >= delai) {
             partie.avancer(*regle, parallele);
             horloge.restart();
@@ -254,6 +359,7 @@ void lancerModeGraphique() {
         sf::Vector2f souris = fenetre.mapPixelToCoords(sf::Mouse::getPosition(fenetre));
         for (auto& bouton : boutons) bouton.dessiner(fenetre, souris);
 
+        // Affiche la grille et les informations actualisees de la simulation.
         vue.dessiner(fenetre, partie.grille(), zone);
         dessinerTexte(fenetre, police, "Generation : " + std::to_string(partie.generation()), {305.f, 675.f}, 17);
         dessinerTexte(fenetre, police, "Cellules vivantes : " + std::to_string(partie.grille().nombreVivantes()), {500.f, 675.f}, 17);
